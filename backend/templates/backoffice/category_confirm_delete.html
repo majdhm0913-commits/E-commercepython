@@ -1,0 +1,16 @@
+{% extends "backoffice/base.html" %}
+{% block bo_title %}Supprimer catégorie{% endblock %}
+{% block bo_content %}
+<h1 class="h3 fw-bold mb-4">Supprimer la catégorie</h1>
+<div class="card border-0 shadow-sm rounded-3" style="max-width: 32rem;">
+  <div class="card-body p-4">
+    <p>Confirmer la suppression de <strong>{{ object.name }}</strong> ?</p>
+    <p class="small text-muted">Les produits liés perdront leur catégorie (champ mis à vide).</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Supprimer</button>
+      <a class="btn btn-outline-secondary" href="{% url 'backoffice:category_list' %}">Annuler</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Admin — Artima{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'base/css/bootstrap.min.css' %}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      body.admin-shell { background-color: #e9ecef; }
+      .admin-topnav .nav-link.active { font-weight: 600; opacity: 1; }
+      .admin-topnav .nav-link:not(.active) { opacity: 0.85; }
+    </style>
+  </head>
+  <body class="admin-shell d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm admin-topnav">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'backoffice:dashboard' %}">
+          <i class="fa-solid fa-screwdriver-wrench me-1"></i> Artima Admin
+        </a>
+        <button
+          class="navbar-toggler border-0 shadow-none"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#adminNavbar"
+          aria-controls="adminNavbar"
+          aria-expanded="false"
+          aria-label="Menu admin"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNavbar">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-wrap">
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                href="{% url 'backoffice:dashboard' %}"
+              >
+                <i class="fa-solid fa-chart-pie me-1"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_add' or request.resolver_match.url_name == 'product_edit' or request.resolver_match.url_name == 'product_delete' %}active{% endif %}"
+                href="{% url 'backoffice:product_list' %}"
+              >
+                <i class="fa-solid fa-box me-1"></i> Produits
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}"
+                href="{% url 'backoffice:category_list' %}"
+              >
+                <i class="fa-solid fa-tags me-1"></i> Catégories
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == 'order_list' or request.resolver_match.url_name == 'order_detail' or request.resolver_match.url_name == 'order_status' %}active{% endif %}"
+                href="{% url 'backoffice:order_list' %}"
+              >
+                <i class="fa-solid fa-receipt me-1"></i> Commandes
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if 'stock' in request.resolver_match.url_name %}active{% endif %}"
+                href="{% url 'backoffice:stock_list' %}"
+              >
+                <i class="fa-solid fa-warehouse me-1"></i> Stock
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if 'review' in request.resolver_match.url_name %}active{% endif %}"
+                href="{% url 'backoffice:review_list' %}"
+              >
+                <i class="fa-solid fa-star me-1"></i> Avis
+              </a>
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
+            {% if request.user.is_authenticated %}
+              <li class="nav-item">
+                <span class="navbar-text small text-white-50">{{ request.user.username }}</span>
+              </li>
+            {% endif %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'home' %}">
+                <i class="fa-solid fa-store me-1"></i> Site vitrine
+              </a>
+            </li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-outline-light btn-sm" type="submit">Déconnexion</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container-fluid py-4 flex-grow-1">
+      {% block admin_inner %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark text-white-50 py-3 mt-auto small">
+      <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Interface d’administration — Artima</span>
+        <span>&copy; {% now "Y" %}</span>
+      </div>
+    </footer>
+
+    <script src="{% static 'base/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>

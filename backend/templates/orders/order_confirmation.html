@@ -1,0 +1,53 @@
+{% extends "base/base.html" %}
+
+{% block title %}Merci pour ta commande — Artima{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 560px;">
+  <div class="text-center mb-4">
+    <div class="display-6 text-success mb-2"><i class="fa-solid fa-circle-check"></i></div>
+    <h1 class="h3">{% if order.status == "payee" %}Merci !{% else %}Commande enregistrée{% endif %}</h1>
+    <p class="text-muted mb-0">
+      {% if order.status == "payee" %}
+        Ta commande <strong>#{{ order.id }}</strong> est validée (paiement simulé enregistré).
+      {% else %}
+        Ta commande <strong>#{{ order.id }}</strong> est en attente de paiement.
+        <a href="{% url 'orders:payment' order.pk %}">Aller au paiement</a>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <p class="mb-2">
+        Montant total : <strong>{{ order.total }} MAD</strong>
+      </p>
+      <p class="mb-0">
+        Statut actuel :
+        {% if order.status == "en_attente" %}
+          <span class="badge text-bg-warning">{{ order.get_status_display }}</span>
+        {% elif order.status == "payee" %}
+          <span class="badge text-bg-success">{{ order.get_status_display }}</span>
+        {% else %}
+          <span class="badge text-bg-secondary">{{ order.get_status_display }}</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <p class="small text-muted mb-4">
+    Tu peux suivre le statut de ta commande sur la page de détail.
+  </p>
+
+  <div class="d-grid gap-2">
+    {% if order.status == "payee" %}
+      <a class="btn btn-outline-primary" href="{% url 'orders:invoice_pdf' order.pk %}">
+        <i class="fa-solid fa-file-pdf me-1"></i> Télécharger facture
+      </a>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'orders:detail' order.pk %}">Voir le détail de la commande</a>
+    <a class="btn btn-outline-secondary" href="{% url 'orders:list' %}">Mes commandes</a>
+    <a class="btn btn-link" href="{% url 'products:list' %}">Continuer mes achats</a>
+  </div>
+</div>
+{% endblock %}

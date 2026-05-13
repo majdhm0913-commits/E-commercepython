@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}
+
+{% block title %}Livraison — Artima{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <h1 class="h3 mb-3">Adresse de livraison</h1>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="mb-3">
+            {{ form.shipping_address.label_tag }}
+            {{ form.shipping_address }}
+            {% if form.shipping_address.errors %}
+              <div class="text-danger small">{{ form.shipping_address.errors }}</div>
+            {% endif %}
+          </div>
+
+          <button class="btn btn-success" type="submit">Valider la commande</button>
+          <a class="btn btn-outline-secondary" href="{% url 'cart:detail' %}">Retour au panier</a>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <h2 class="h5 mb-3">Résumé</h2>
+
+    <div class="card">
+      <div class="card-body">
+        {% for row in items %}
+          <div class="d-flex justify-content-between">
+            <div>
+              <div class="fw-semibold">{{ row.item.product.name }}</div>
+              <div class="text-muted small">Qté: {{ row.item.quantity }}</div>
+            </div>
+            <div class="fw-semibold">{{ row.sub_total }} MAD</div>
+          </div>
+          {% if not forloop.last %}<hr>{% endif %}
+        {% endfor %}
+
+        <hr>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Total</span>
+          <span class="fw-bold">{{ total }} MAD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,17 @@
+{% extends "backoffice/base.html" %}
+{% block bo_title %}Supprimer avis{% endblock %}
+{% block bo_content %}
+<h1 class="h3 fw-bold mb-4">Supprimer un avis</h1>
+<div class="card border-0 shadow-sm rounded-3" style="max-width: 36rem;">
+  <div class="card-body p-4">
+    <p>Supprimer l’avis de <strong>{{ object.user.username }}</strong> sur <strong>{{ object.product.name }}</strong> ?</p>
+    <p class="small text-muted mb-3">Note : {{ object.rating }}/5 — {{ object.created_at|date:"d/m/Y H:i" }}</p>
+    <p class="small border-start border-3 ps-2 mb-4">{{ object.comment|truncatewords:40 }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Supprimer</button>
+      <a class="btn btn-outline-secondary" href="{% url 'backoffice:review_list' %}">Annuler</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -19,13 +21,44 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-(a795@#p0fjv2560_$d5r5p^g_mdz#9u@%pl6x)za5!8%hifl^'
+# Développement : DJANGO_DEBUG=true (défaut). Production : DJANGO_DEBUG=false
+# + DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,votredomaine.com
+# + DJANGO_SECRET_KEY=... (obligatoire si DEBUG=false)
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+_env_secret = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if _env_secret:
+    SECRET_KEY = _env_secret
+elif not DEBUG:
+    raise ImproperlyConfigured(
+        "Définis DJANGO_SECRET_KEY dans l’environnement lorsque DEBUG=False."
+    )
+else:
+    # Dev uniquement — ne jamais déployer avec cette clé en production
+    SECRET_KEY = "django-insecure-(a795@#p0fjv2560_$d5r5p^g_mdz#9u@%pl6x)za5!8%hifl^"
 
-ALLOWED_HOSTS = []
+if DEBUG:
+    ALLOWED_HOSTS = []
+else:
+    _hosts = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
+    ALLOWED_HOSTS = [h.strip() for h in _hosts.split(",") if h.strip()]
+
+# Origines autorisées pour la vérification CSRF derrière HTTPS (ex. https://mondomaine.com)
+_csrf_origins = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in _csrf_origins.split(",") if o.strip()
+]
+
+if not DEBUG:
+    # Réduit les risques XSS / MIME sniffing côté navigateur (à combiner avec HTTPS en prod)
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    # Cookies « secure » uniquement si le site est servi en HTTPS (sinon les sessions cassent en local)
+    _https = os.environ.get("DJANGO_USE_HTTPS", "").lower() in ("1", "true", "yes")
+    if _https:
+        SECURE_SSL_REDIRECT = True
+        SESSION_COOKIE_SECURE = True
+        CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -42,12 +75,23 @@ INSTALLED_APPS = [
     'orders',
     'cart',
     'base',
+    'backoffice',
 ]
+
+AUTH_USER_MODEL = 'users.CustomUser'
+
+# Utilisé par les vues auth (ex. reset mot de passe) si aucune URL cible.
+# La redirection après login est gérée par RoleLoginView.get_success_url().
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = 'home'
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    # Protection CSRF sur toutes les vues POST (formulaires + logout)
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -59,7 +103,7 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -84,15 +128,17 @@ DATABASES = {
     }
 }
 '''
+# Base de données : à terme, lire NAME / USER / PASSWORD / HOST / PORT depuis l’environnement
+# (ex. DJANGO_DB_NAME) pour ne pas committer de secrets. Démo locale : MySQL ci-dessous.
 DATABASES = {
- 'default': {
- 'ENGINE': 'django.db.backends.mysql',
- 'NAME': 'dbculinary',
- 'USER':'root',
- 'PASSWORD':'',
- 'HOST':'localhost',
- 'PORT':'3306',
- }
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ.get("DJANGO_DB_NAME", "dbculinary"),
+        "USER": os.environ.get("DJANGO_DB_USER", "root"),
+        "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
+        "HOST": os.environ.get("DJANGO_DB_HOST", "localhost"),
+        "PORT": os.environ.get("DJANGO_DB_PORT", "3307"),
+    }
 }
 
 # Password validation
@@ -117,18 +163,23 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "fr-fr"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "Europe/Paris"
 
 USE_I18N = True
 
 USE_TZ = True
+
+# Démo soutenance : les e-mails (ex. reset mot de passe) s’affichent dans la console serveur
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@artima.local"
 
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_ROOT=os.path.join(BASE_DIR, 'media')
 MEDIA_URL='/media/'

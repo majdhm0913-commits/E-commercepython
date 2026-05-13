@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+
+{% block title %}Connexion — Artima{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Connexion</h1>
+
+        {% if form.errors %}
+          <div class="alert alert-danger">
+            Identifiants invalides. Réessaie.
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label" for="id_username">Username</label>
+            <input class="form-control" type="text" name="username" autofocus required id="id_username">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="id_password">Password</label>
+            <input class="form-control" type="password" name="password" required id="id_password">
+          </div>
+
+          <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+        </form>
+
+        <div class="text-muted small mt-3">
+          <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
+          <span class="mx-1">·</span>
+          <a href="{% url 'signup' %}">Créer un compte</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

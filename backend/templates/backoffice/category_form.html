@@ -1,0 +1,24 @@
+{% extends "backoffice/base.html" %}
+{% block bo_title %}{% if object %}Modifier catégorie{% else %}Nouvelle catégorie{% endif %}{% endblock %}
+{% block bo_content %}
+<h1 class="h3 fw-bold mb-4">{% if object %}Modifier la catégorie{% else %}Ajouter une catégorie{% endif %}</h1>
+
+<div class="card border-0 shadow-sm rounded-3" style="max-width: 36rem;">
+  <div class="card-body p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <p class="small text-muted">Le slug sert dans les URL (lettres minuscules, tirets). Si tu le laisses vide à la création, il sera généré à partir du nom.</p>
+      <button type="submit" class="btn btn-primary">Enregistrer</button>
+      <a class="btn btn-outline-secondary" href="{% url 'backoffice:category_list' %}">Annuler</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

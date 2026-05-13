@@ -1,0 +1,91 @@
+{% extends "base/base.html" %}
+
+{% block title %}Catalogue — Artima{% endblock %}
+
+{% block content %}
+<div class="text-center text-md-start mt-2 mb-4 pb-3 border-bottom border-primary border-opacity-10">
+  <h1 class="h2 fw-bold mb-2">
+    <i class="fa-solid fa-store text-primary me-2"></i>Nos produits
+  </h1>
+  <p class="text-muted small mb-0">
+    Parcourez le catalogue : filtres par catégorie et recherche rapide.
+  </p>
+  {% if current_q %}
+    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 small mt-3">
+      <i class="fa-solid fa-magnifying-glass me-1"></i>« {{ current_q }} »
+    </span>
+  {% endif %}
+</div>
+
+{# ——— Catégories ——— #}
+<div class="mb-5 mt-2">
+  <p class="small text-muted text-uppercase fw-semibold mb-3">
+    <i class="fa-solid fa-layer-group me-1"></i>Catégories
+  </p>
+  <div class="d-flex flex-wrap gap-3">
+    <a
+      href="{% url 'products:list' %}{% if current_q %}?q={{ current_q|urlencode }}{% endif %}"
+      class="btn btn-sm rounded-pill {% if not current_category_id %}btn-primary shadow-sm{% else %}btn-outline-primary{% endif %}"
+    >
+      Toutes
+    </a>
+    {% for c in categories %}
+      <a
+        href="{% url 'products:list' %}?category={{ c.pk }}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}"
+        class="btn btn-sm rounded-pill {% if current_category_id == c.pk %}btn-primary shadow-sm{% else %}btn-outline-primary{% endif %}"
+      >
+        {{ c.name }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+{# ——— Grille produits ——— #}
+{% if produits %}
+  <div class="row g-4">
+    {% for product in produits %}
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <a class="text-decoration-none text-dark" href="{% url 'products:detail' product.pk %}">
+          <div class="card h-100 border-0 shadow rounded-3 overflow-hidden site-card-hover">
+            <div class="site-card-img-wrap position-relative">
+              {% if product.image %}
+                <img
+                  src="{{ product.image.url }}"
+                  class="card-img-top"
+                  alt="{{ product.name }}"
+                  style="height: 200px; object-fit: cover;"
+                >
+              {% else %}
+                <div class="text-muted d-flex flex-column align-items-center justify-content-center border-bottom" style="height: 200px;">
+                  <i class="fa-regular fa-image fa-2x mb-2 opacity-50"></i>
+                  <span class="small">Pas d’image</span>
+                </div>
+              {% endif %}
+            </div>
+            <div class="card-body p-3 d-flex flex-column bg-white">
+              <h2 class="h6 card-title mb-2 text-truncate">{{ product.name }}</h2>
+              <div class="fw-bold text-primary mt-auto">
+                <i class="fa-solid fa-coins me-1 small opacity-75"></i>{{ product.price }} MAD
+              </div>
+              {% if product.category %}
+                <div class="text-muted small mt-2">
+                  <i class="fa-solid fa-tag me-1 opacity-75"></i>{{ product.category.name }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-warning border-0 shadow-sm rounded-3 mb-0">
+    <i class="fa-solid fa-circle-exclamation me-2"></i>
+    <strong>Aucun produit trouvé.</strong>
+    {% if current_category_id or current_q %}
+      <span class="d-block small mt-1">Essaie d’autres mots ou enlève le filtre catégorie.</span>
+      <a href="{% url 'products:list' %}" class="alert-link">Voir tous les produits</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

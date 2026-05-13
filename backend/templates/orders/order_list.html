@@ -1,0 +1,54 @@
+{% extends "base/base.html" %}
+
+{% block title %}Mes commandes — Artima{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Mes commandes</h1>
+
+{% if orders %}
+  <div class="table-responsive card">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>N°</th>
+          <th>Date</th>
+          <th>Total</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td class="fw-semibold">#{{ o.id }}</td>
+            <td>{{ o.created_at|date:"d/m/Y H:i" }}</td>
+            <td>{{ o.total }} MAD</td>
+            <td>
+              {% if o.status == "en_attente" %}
+                <span class="badge text-bg-warning">{{ o.get_status_display }}</span>
+              {% elif o.status == "payee" %}
+                <span class="badge text-bg-success">{{ o.get_status_display }}</span>
+              {% else %}
+                <span class="badge text-bg-secondary">{{ o.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              {% if o.status == "en_attente" %}
+                <a class="btn btn-sm btn-success me-1" href="{% url 'orders:payment' o.pk %}">Payer</a>
+              {% elif o.status == "payee" %}
+                <a class="btn btn-sm btn-outline-secondary me-1" href="{% url 'orders:invoice_pdf' o.pk %}" title="Télécharger la facture PDF">Facture</a>
+              {% endif %}
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'orders:detail' o.pk %}">Détails</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info mb-0">
+    Tu n’as pas encore de commande.
+    <a href="{% url 'products:list' %}">Voir les produits</a>
+  </div>
+{% endif %}
+{% endblock %}

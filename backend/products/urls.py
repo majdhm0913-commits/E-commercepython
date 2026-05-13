@@ -1,8 +1,11 @@
 from django.urls import path
-from . import views
 
-app_name = 'products'
+from .views import ProductDetailView, ProductListView, ReviewCreateView
+
+app_name = "products"
 
 urlpatterns = [
-    # Les URLs seront ajoutées ici quand vous créerez les vues
+    path("", ProductListView.as_view(), name="list"),
+    path("<int:product_pk>/review/", ReviewCreateView.as_view(), name="review_add"),
+    path("<int:pk>/", ProductDetailView.as_view(), name="detail"),
 ]

@@ -1,0 +1,344 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Artima{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'base/css/bootstrap.min.css' %}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      /* Palette artisanale chaude (variables Bootstrap) */
+      :root {
+        --bs-body-bg: #faf6f1;
+        --bs-primary: #c0603c;
+        --bs-primary-rgb: 192, 96, 60;
+        --bs-link-color: #a34f32;
+        --bs-link-hover-color: #7d3d28;
+      }
+      .site-navbar {
+        background: linear-gradient(180deg, #fffefb 0%, #faf6f1 100%);
+        border-bottom: 1px solid rgba(192, 96, 60, 0.15) !important;
+      }
+      .site-card-hover {
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+      }
+      .site-card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.85rem 1.75rem rgba(61, 42, 36, 0.14) !important;
+      }
+      .site-card-img-wrap {
+        overflow: hidden;
+        background: #f0e8df;
+      }
+      .site-card-img-wrap img {
+        transition: transform 0.4s ease;
+      }
+      .site-card-hover:hover .site-card-img-wrap img {
+        transform: scale(1.07);
+      }
+      .site-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #c0603c 0%, #8f452e 42%, #5c3228 100%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .site-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 15% 40%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+          radial-gradient(circle at 85% 20%, rgba(255, 210, 170, 0.15) 0%, transparent 40%);
+        pointer-events: none;
+      }
+      .site-hero > .row {
+        position: relative;
+        z-index: 1;
+      }
+      .site-hero-icon {
+        width: 7rem;
+        height: 7rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.75rem;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+      }
+      .site-why-card {
+        border: 1px solid rgba(192, 96, 60, 0.12);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .site-why-card:hover {
+        border-color: rgba(192, 96, 60, 0.28);
+        box-shadow: 0 0.5rem 1.25rem rgba(61, 42, 36, 0.08);
+      }
+      .site-why-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        background: rgba(192, 96, 60, 0.12);
+        color: var(--bs-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+      }
+      .site-footer {
+        background: linear-gradient(160deg, #3d2a24 0%, #2a1d19 100%);
+        color: rgba(255, 255, 255, 0.88);
+        border-top: 3px solid #c0603c;
+      }
+      .site-footer a {
+        color: rgba(255, 255, 255, 0.75);
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+      .site-footer a:hover {
+        color: #f4d4c4;
+      }
+      .site-footer .site-footer-brand {
+        color: #f4d4c4;
+      }
+      .scroll-margin-top {
+        scroll-margin-top: 5.5rem;
+      }
+      @media (min-width: 992px) {
+        .navbar .nav-link:hover {
+          color: var(--bs-primary) !important;
+        }
+      }
+      /* Logo Artima — image (navbar) */
+      .site-logo {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        padding: 0;
+      }
+      .site-logo-img {
+        height: 2.4rem;
+        width: auto;
+        display: block;
+        mix-blend-mode: multiply;
+      }
+      @media (min-width: 992px) {
+        .site-logo-img { height: 2.6rem; }
+      }
+      /* Logo Artima — version pour fond foncé (footer) */
+      .site-logo-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: #f4d4c4;
+      }
+      .site-logo-light .site-logo-mark {
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        background: #1f5aa6;
+        color: #f5ead7;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        box-shadow: inset 0 0 0 2px rgba(245, 234, 215, 0.35);
+      }
+      .site-logo-light .site-logo-text {
+        font-family: "Georgia", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: 1.4rem;
+        letter-spacing: 0.5px;
+        color: #f4d4c4;
+      }
+    </style>
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-light site-navbar shadow-sm sticky-top py-2">
+      <div class="container">
+        <a class="navbar-brand site-logo me-2" href="{% url 'home' %}" aria-label="Artima — accueil">
+          <img src="{% static 'base/img/artima-logo.png' %}" alt="Artima" class="site-logo-img" />
+        </a>
+
+        <form
+          class="d-none d-lg-flex flex-grow-1 mx-lg-3 my-2 my-lg-0"
+          style="max-width: 22rem;"
+          method="get"
+          action="{% url 'products:list' %}"
+          role="search"
+        >
+          <input
+            type="search"
+            name="q"
+            class="form-control form-control-sm"
+            placeholder="Rechercher un produit…"
+            aria-label="Rechercher"
+          >
+          <button class="btn btn-primary btn-sm ms-2 px-3" type="submit">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+
+        <button
+          class="navbar-toggler border-0 shadow-none"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNavbar"
+          aria-controls="mainNavbar"
+          aria-expanded="false"
+          aria-label="Menu"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <form class="d-lg-none my-3" method="get" action="{% url 'products:list' %}" role="search">
+            <div class="input-group input-group-sm">
+              <input type="search" name="q" class="form-control" placeholder="Rechercher…" aria-label="Rechercher">
+              <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+            </div>
+          </form>
+
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link px-lg-3 fw-medium" href="{% url 'home' %}">Accueil</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link px-lg-3 fw-medium" href="{% url 'products:list' %}">Produits</a>
+            </li>
+          </ul>
+
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
+            {% if request.user.is_authenticated %}
+              {% if request.user.is_superuser %}
+                <li class="nav-item">
+                  <a class="nav-link small text-primary fw-semibold" href="{% url 'backoffice:dashboard' %}">Admin</a>
+                </li>
+              {% endif %}
+              {% if not request.user.is_superuser %}
+                <li class="nav-item">
+                  <a class="nav-link small" href="{% url 'orders:list' %}">Mes commandes</a>
+                </li>
+              {% endif %}
+              <li class="nav-item d-none d-lg-block">
+                <span class="navbar-text small text-muted">{{ request.user.username }}</span>
+              </li>
+              <li class="nav-item">
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button class="btn btn-outline-secondary btn-sm" type="submit">Déconnexion</button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'login' %}">Connexion</a>
+              </li>
+              <li class="nav-item ms-lg-1">
+                <a class="btn btn-primary btn-sm" href="{% url 'signup' %}">Inscription</a>
+              </li>
+            {% endif %}
+            {% if not request.user.is_superuser %}
+              <li class="nav-item mt-2 mt-lg-0 ms-lg-2">
+                <a class="btn btn-primary btn-sm px-3" href="{% url 'cart:detail' %}">
+                  <i class="fa-solid fa-cart-shopping me-1"></i> Panier
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4 py-md-5 flex-grow-1">
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div
+              class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm rounded-3"
+              role="alert"
+            >
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer mt-auto py-5">
+      <div class="container">
+        <div class="row g-4 g-lg-5">
+          <div class="col-md-4">
+            <a class="site-logo-light mb-3" href="{% url 'home' %}" aria-label="Artima — accueil">
+              <span class="site-logo-mark" aria-hidden="true">
+                <i class="fa-solid fa-star-of-life"></i>
+              </span>
+              <span class="site-logo-text">Artima</span>
+            </a>
+            <p class="small mb-3 opacity-90 lh-lg mt-3">
+              Artisanat marocain sélectionné avec soin. Une boutique simple, claire et humaine.
+            </p>
+            <p class="small mb-0 opacity-75">
+              <i class="fa-solid fa-location-dot me-2 text-warning"></i>Maroc · Livraison soignée
+            </p>
+          </div>
+          <div class="col-6 col-md-4">
+            <p class="text-uppercase small fw-semibold mb-3 opacity-75">Navigation</p>
+            <ul class="list-unstyled small mb-0">
+              <li class="mb-2">
+                <a href="{% url 'home' %}"><i class="fa-solid fa-house me-2 opacity-75"></i>Accueil</a>
+              </li>
+              <li class="mb-2">
+                <a href="{% url 'products:list' %}"><i class="fa-solid fa-store me-2 opacity-75"></i>Catalogue</a>
+              </li>
+              {% if not request.user.is_superuser %}
+                <li class="mb-2">
+                  <a href="{% url 'cart:detail' %}"><i class="fa-solid fa-basket-shopping me-2 opacity-75"></i>Panier</a>
+                </li>
+              {% endif %}
+            </ul>
+          </div>
+          <div class="col-6 col-md-4">
+            <p class="text-uppercase small fw-semibold mb-3 opacity-75">Compte</p>
+            <ul class="list-unstyled small mb-0">
+              {% if request.user.is_authenticated %}
+                {% if not request.user.is_superuser %}
+                  <li class="mb-2">
+                    <a href="{% url 'orders:list' %}"><i class="fa-solid fa-box me-2 opacity-75"></i>Mes commandes</a>
+                  </li>
+                {% endif %}
+                <li class="mb-2">
+                  <span class="opacity-75"><i class="fa-solid fa-user me-2"></i>{{ request.user.username }}</span>
+                </li>
+              {% else %}
+                <li class="mb-2">
+                  <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket me-2 opacity-75"></i>Connexion</a>
+                </li>
+                <li class="mb-2">
+                  <a href="{% url 'signup' %}"><i class="fa-solid fa-user-plus me-2 opacity-75"></i>Inscription</a>
+                </li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+        <hr class="border-secondary opacity-25 my-4" />
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small opacity-75">
+          <span>&copy; {% now "Y" %} Artima — Fait main, avec passion.</span>
+          <span><i class="fa-solid fa-heart text-danger opacity-75 me-1"></i>Merci de votre confiance</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="{% static 'base/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>

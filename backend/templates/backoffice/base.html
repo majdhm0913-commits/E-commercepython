@@ -1,0 +1,18 @@
+{% extends "backoffice/admin_shell.html" %}
+
+{% block title %}{% block bo_title %}Admin{% endblock %} — Artima Admin{% endblock %}
+
+{% block admin_inner %}
+  {% if messages %}
+    {% for message in messages %}
+      <div
+        class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm rounded-3"
+        role="alert"
+      >
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block bo_content %}{% endblock %}
+{% endblock %}
